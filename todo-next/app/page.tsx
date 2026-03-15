@@ -1,21 +1,13 @@
-"use client"
+
 import { trpc } from "@/utils/trpc";
+import { serverClient } from "@/utils/trpc-server";
 
 
-export default function Home() {
+export default async function Home() {
 
-  const {data, error, isLoading} = trpc.sayHello.useQuery({name : "bitch"})
-  if(isLoading){
-    return <div>
-      Loading.....
-    </div>
-  }
-  if(error){
-    return <div>
-      Something went wrong 
-    </div>
-  }
+  const result = await serverClient.sayHello({name : "same"})
+  
   return <div>
-    Alright {data?.name}
+    Alright {result.name}
   </div>
 }

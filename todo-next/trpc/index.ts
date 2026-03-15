@@ -7,6 +7,8 @@ export const appRouter = router({
             name : z.string()
         }))
         .query(async(opts) =>{
+            console.log(opts.ctx.userId)
+            console.log("this is prisma  "+opts.ctx.prisma)
             return {
                 name : opts.input.name
             }
