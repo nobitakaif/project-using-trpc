@@ -23,8 +23,9 @@ const authMiddleware = t.middleware(async ({ ctx, next }) => {
         message : "token is not present"
     })
   }
+  let  decodedToken :JwtPayload;
   try{
-    const decodedToken = jwt.verify(token, process.env.JWT_SECRET!) as JwtPayload
+    decodedToken = jwt.verify(token, process.env.JWT_SECRET!) as JwtPayload
     console.log("decoded token -> ",decodedToken)
   }catch(e){
     throw new TRPCError({
@@ -35,7 +36,7 @@ const authMiddleware = t.middleware(async ({ ctx, next }) => {
   return next({
     ctx : {
         ...ctx,
-        userId : "userId11111111111"
+        userId : decodedToken.userId
     }
   })
 });

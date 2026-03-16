@@ -63,7 +63,7 @@ export const appRouter = router({
             }
             console.log("reached here")
             const token =  jwt.sign({
-                token : isUser.id   
+                userId : isUser.id   
             },process.env.JWT_SECRET!)
             
             return {
