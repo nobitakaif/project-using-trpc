@@ -1,13 +1,22 @@
 
+
+"use client"
+import Auth from "@/components/form";
 import { trpc } from "@/utils/trpc";
-import { serverClient } from "@/utils/trpc-server";
 
 
-export default async function Home() {
 
-  const result = await serverClient.sayHello({name : "same"})
+
+export default function Home() {
+
+  const {data, isPending, error} = trpc.me.useQuery()
   
-  return <div>
-    Alright {result.name}
+  console.log("page.tsx userId",data)
+
+ 
+  return <div className="h-screen w-full flex justify-center items-center">
+    <div className="w-md h-72 ">
+      <Auth/>
+    </div>
   </div>
 }

@@ -10,7 +10,12 @@ export function Provider({children} : {children : React.ReactNode}){
     const [trpcClient] = useState(()=>(
         trpc.createClient({
             links : [httpBatchLink({
-                url : '/api/trpc'
+                url : '/api/trpc',
+                headers(){
+                    return {
+                        authorization : `Bearer ${localStorage.getItem('token')}`
+                    }
+                }
             })]
         })
     ))

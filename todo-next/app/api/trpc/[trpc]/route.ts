@@ -6,7 +6,7 @@ const handler = (req : Request)=> fetchRequestHandler({
     endpoint : '/api/trpc',
     req, 
     router : appRouter,
-    createContext : ()=>(createContext())
+    createContext : ()=>(createContext({req}))
 })
 
 export {handler as GET, handler as POST}

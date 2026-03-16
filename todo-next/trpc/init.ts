@@ -1,11 +1,43 @@
-import { initTRPC } from '@trpc/server';
+import { initTRPC, TRPCError } from '@trpc/server';
 import { prisma } from '@/prisma/prisma';
+import jwt, { type JwtPayload } from "jsonwebtoken"
 
 // Context = stuff every procedure can access
-export const createContext = () => ({ prisma, userId : undefined as string | undefined });
+export const createContext = ({req}:{req: Request}) => ({ prisma, userId : undefined as string | undefined, req});
 export type Context = ReturnType<typeof createContext>;
 
 const t = initTRPC.context<Context>().create();
 
 export const router = t.router;
 export const publicProcedure = t.procedure;
+
+const authMiddleware = t.middleware(async ({ ctx, next }) => {
+  console.log("inside middleware")
+  const token = ctx.req.headers.get("authorization")?.split(" ")[1]
+  console.log("jwt_secret -> ", process.env.JWT_SECRET)
+  console.log("token is -> ",token)
+
+  if(!token){
+    throw new TRPCError({
+        code : "UNAUTHORIZED",
+        message : "token is not present"
+    })
+  }
+  try{
+    const decodedToken = jwt.verify(token, process.env.JWT_SECRET!) as JwtPayload
+    console.log("decoded token -> ",decodedToken)
+  }catch(e){
+    throw new TRPCError({
+        message : "token in incorrect",
+        code : "UNAUTHORIZED"
+    })
+  }
+  return next({
+    ctx : {
+        ...ctx,
+        userId : "userId11111111111"
+    }
+  })
+});
+
+export const protectedProcedure = publicProcedure.use(authMiddleware)
