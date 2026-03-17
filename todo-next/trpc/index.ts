@@ -1,6 +1,7 @@
 import z, { email } from "zod";
 import { protectedProcedure, publicProcedure, router } from "./init";
 import jwt from "jsonwebtoken"
+import { cookies } from "next/headers";
 
 export const appRouter = router({
     sayHello : publicProcedure
@@ -64,8 +65,13 @@ export const appRouter = router({
             console.log("reached here")
             const token =  jwt.sign({
                 userId : isUser.id   
-            },process.env.JWT_SECRET!)
-            
+            },process.env.JWT_SECRET!);
+            (await cookies()).set("token", token, {
+                httpOnly: true,
+                secure: true,
+                sameSite: "lax",
+                path: "/"
+            })
             return {
                 token 
             }
